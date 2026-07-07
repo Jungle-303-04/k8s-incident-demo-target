@@ -8,24 +8,28 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="announcement">Adaptive living drop ships this week - room kits, smart storage, ambient light</div>
+    <div class="announcement" data-i18n="announcement">Adaptive living drop ships this week - room kits, smart storage, ambient light</div>
 
     <div id="storefront-shell" class="storefront-shell">
     <header class="site-header">
-      <a class="brand" href="/" aria-label="GreenCart Home">
+      <a class="brand" href="/" aria-label="GreenCart Home" data-i18n-aria-label="brandHome">
         <span class="brand-mark">G</span>
-        <span>GreenCart Home</span>
+        <span data-i18n="brandHome">GreenCart Home</span>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#shop">Shop</a>
-        <a href="#rooms">Rooms</a>
-        <a href="#edit">The edit</a>
-        <a href="#services">Services</a>
+      <nav class="nav-links" aria-label="Primary navigation" data-i18n-aria-label="primaryNavLabel">
+        <a href="#shop" data-i18n="navShop">Shop</a>
+        <a href="#rooms" data-i18n="navRooms">Rooms</a>
+        <a href="#edit" data-i18n="navEdit">The edit</a>
+        <a href="#services" data-i18n="navServices">Services</a>
       </nav>
       <div class="header-actions">
-        <button id="refresh-orders" type="button">Search</button>
-        <a href="#shop">Bag</a>
-        <a class="console-entry" href="/?demo=true" aria-label="Open scenario console" title="Open scenario console">
+        <div class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
+          <button type="button" data-language="en" aria-pressed="true">EN</button>
+          <button type="button" data-language="ko" aria-pressed="false">KR</button>
+        </div>
+        <button id="refresh-orders" type="button" data-i18n="search">Search</button>
+        <a href="#shop" data-i18n="bag">Bag</a>
+        <a class="console-entry" href="/?demo=true" aria-label="Open scenario console" title="Open scenario console" data-i18n-aria-label="consoleEntryLabel" data-i18n-title="consoleEntryLabel">
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <path d="M4 5h16v10H4z" />
             <path d="M9 19h6" />
@@ -38,83 +42,83 @@
     <main>
       <section class="hero" id="shop">
         <div class="hero-media">
-          <img src="/assets/future-hero.png" alt="Adaptive home living room kit with desk, storage, lighting, and textiles" />
+          <img src="/assets/future-hero.png" alt="Adaptive home living room kit with desk, storage, lighting, and textiles" data-i18n-alt="heroAlt" />
           <div class="hero-title">
-            <p>New room system</p>
-            <h1>Home, rewritten for the next shift.</h1>
+            <p data-i18n="heroEyebrow">New room system</p>
+            <h1 data-i18n="heroTitle">Home, rewritten for the next shift.</h1>
           </div>
         </div>
         <aside class="hero-buy">
-          <span class="pill">Curated kit</span>
-          <h2>Orbit Room Kit</h2>
-          <p>A compact living system with adaptive desk, modular storage, ambient lamp, and textile layers.</p>
+          <span class="pill" data-i18n="heroPill">Curated kit</span>
+          <h2 data-i18n="heroProductTitle">Orbit Room Kit</h2>
+          <p data-i18n="heroDescription">A compact living system with adaptive desk, modular storage, ambient lamp, and textile layers.</p>
           <div class="price-row">
             <strong>KRW 219,000</strong>
-            <span>Ships from nearby stock</span>
+            <span data-i18n="heroShipping">Ships from nearby stock</span>
           </div>
-          <button type="button" data-product-id="room-kit">Request quote</button>
-          <small>Designed for studios, hybrid work, and homes that change from morning to night.</small>
+          <button type="button" data-product-id="room-kit" data-i18n="heroButton">Request quote</button>
+          <small data-i18n="heroSmall">Designed for studios, hybrid work, and homes that change from morning to night.</small>
         </aside>
       </section>
 
-      <section class="room-strip" id="rooms" aria-label="Shop by room">
+      <section class="room-strip" id="rooms" aria-label="Shop by room" data-i18n-aria-label="roomsLabel">
         <article class="room-tile office">
           <span>01</span>
-          <strong>Focus room</strong>
-          <p>Desk, light, chair, cable-free storage.</p>
+          <strong data-i18n="roomFocusTitle">Focus room</strong>
+          <p data-i18n="roomFocusCopy">Desk, light, chair, cable-free storage.</p>
         </article>
         <article class="room-tile living">
           <span>02</span>
-          <strong>Reset lounge</strong>
-          <p>Soft textiles and modular objects.</p>
+          <strong data-i18n="roomLivingTitle">Reset lounge</strong>
+          <p data-i18n="roomLivingCopy">Soft textiles and modular objects.</p>
         </article>
         <article class="room-tile pantry">
           <span>03</span>
-          <strong>Smart pantry</strong>
-          <p>Stackable storage and restock flow.</p>
+          <strong data-i18n="roomPantryTitle">Smart pantry</strong>
+          <p data-i18n="roomPantryCopy">Stackable storage and restock flow.</p>
         </article>
       </section>
 
       <section class="product-section" id="edit">
         <div class="section-heading">
-          <p>The adaptive living edit</p>
-          <h2>Build the room in pieces.</h2>
+          <p data-i18n="editEyebrow">The adaptive living edit</p>
+          <h2 data-i18n="editTitle">Build the room in pieces.</h2>
         </div>
         <div id="collections" class="product-grid"></div>
       </section>
 
       <section class="editorial-split">
         <div class="split-copy">
-          <p>Designed like a retail service</p>
-          <h2>Browse first. Decide fast. Checkout when the room makes sense.</h2>
+          <p data-i18n="splitEyebrow">Designed like a retail service</p>
+          <h2 data-i18n="splitTitle">Browse first. Decide fast. Checkout when the room makes sense.</h2>
         </div>
         <div class="split-cards">
           <article>
-            <span>Smart stock</span>
-            <strong>Check availability before the bag.</strong>
+            <span data-i18n="smartStock">Smart stock</span>
+            <strong data-i18n="smartStockCopy">Check availability before the bag.</strong>
           </article>
           <article>
-            <span>Room quote</span>
-            <strong>Bundle furniture without leaving the flow.</strong>
+            <span data-i18n="roomQuote">Room quote</span>
+            <strong data-i18n="roomQuoteCopy">Bundle furniture without leaving the flow.</strong>
           </article>
         </div>
       </section>
 
       <section class="services" id="services">
         <article>
-          <span>Pickup</span>
-          <strong>Reserve nearby stock</strong>
-          <p>Choose a pickup window for smaller items and room-kit samples.</p>
+          <span data-i18n="servicePickup">Pickup</span>
+          <strong data-i18n="servicePickupTitle">Reserve nearby stock</strong>
+          <p data-i18n="servicePickupCopy">Choose a pickup window for smaller items and room-kit samples.</p>
         </article>
         <article>
-          <span>Delivery</span>
-          <strong>One-room delivery</strong>
-          <p>Furniture and home goods arrive together for easier setup.</p>
+          <span data-i18n="serviceDelivery">Delivery</span>
+          <strong data-i18n="serviceDeliveryTitle">One-room delivery</strong>
+          <p data-i18n="serviceDeliveryCopy">Furniture and home goods arrive together for easier setup.</p>
         </article>
         <article>
-          <span>Planning</span>
-          <strong>Preview the room</strong>
-          <p>Compare room kits before committing to a larger purchase.</p>
+          <span data-i18n="servicePlanning">Planning</span>
+          <strong data-i18n="servicePlanningTitle">Preview the room</strong>
+          <p data-i18n="servicePlanningCopy">Compare room kits before committing to a larger purchase.</p>
         </article>
       </section>
     </main>
@@ -122,20 +126,24 @@
 
     <main id="demo-console" class="demo-console" hidden>
       <header class="demo-console-header">
-        <a class="brand" href="/" aria-label="GreenCart Home">
+        <a class="brand" href="/" aria-label="GreenCart Home" data-i18n-aria-label="brandHome">
           <span class="brand-mark">G</span>
-          <span>GreenCart Scenario Console</span>
+          <span data-i18n="consoleBrand">GreenCart Scenario Console</span>
         </a>
         <div class="demo-console-actions">
-          <a href="/">Open storefront</a>
-          <a href="http://localhost:8000/metrics">Metrics</a>
+          <div class="language-switch" role="group" aria-label="Language" data-i18n-aria-label="languageLabel">
+            <button type="button" data-language="en" aria-pressed="true">EN</button>
+            <button type="button" data-language="ko" aria-pressed="false">KR</button>
+          </div>
+          <a href="/" data-i18n="openStorefront">Open storefront</a>
+          <a href="http://localhost:8000/metrics" data-i18n="metrics">Metrics</a>
         </div>
       </header>
 
       <section class="demo-stage">
         <div>
-          <p>Presenter scenario board</p>
-          <h1>Run the incident story from one screen.</h1>
+          <p data-i18n="stageEyebrow">Presenter scenario board</p>
+          <h1 data-i18n="stageTitle">Run the incident story from one screen.</h1>
         </div>
         <div id="scenario-steps" class="demo-stage-steps">
           <span>1. baseline traffic</span>
@@ -147,24 +155,24 @@
 
       <section id="demo-controls" class="demo-controls" hidden>
         <div class="demo-copy">
-          <p>Live controls</p>
-          <h2>Scenario execution</h2>
-          <span>Use this console while logs, metrics, and Kubernetes status are visible in nearby terminals.</span>
+          <p data-i18n="liveControls">Live controls</p>
+          <h2 data-i18n="scenarioExecution">Scenario execution</h2>
+          <span data-i18n="consoleHelp">Use this console while logs, metrics, and Kubernetes status are visible in nearby terminals.</span>
         </div>
 
-        <div id="scenario-picker" class="scenario-picker" aria-label="Scenario selection"></div>
+        <div id="scenario-picker" class="scenario-picker" aria-label="Scenario selection" data-i18n-aria-label="scenarioSelectionLabel"></div>
 
         <div class="console-grid">
           <article class="ramp-panel scenario-card primary-scenario">
             <div class="ramp-head">
               <div>
-                <span>Selected scenario</span>
+                <span data-i18n="selectedScenario">Selected scenario</span>
                 <strong id="ramp-status">Ready</strong>
                 <small id="ramp-detail">Baseline -> latency -> intermittent 500 -> incident window</small>
               </div>
               <div class="ramp-actions">
-                <button id="start-ramp" type="button">Start selected scenario</button>
-                <button id="stop-ramp" type="button" disabled>Stop</button>
+                <button id="start-ramp" type="button" data-i18n="startSelectedScenario">Start selected scenario</button>
+                <button id="stop-ramp" type="button" disabled data-i18n="stop">Stop</button>
               </div>
             </div>
             <div class="ramp-meter" aria-hidden="true">
@@ -176,43 +184,43 @@
           <aside class="telemetry-column">
             <div class="telemetry-grid">
               <article>
-                <span>Runtime</span>
+                <span data-i18n="runtime">Runtime</span>
                 <strong id="app-version">loading</strong>
                 <small id="api-detail">Waiting for orders-api.</small>
               </article>
               <article>
-                <span>Signal</span>
+                <span data-i18n="signal">Signal</span>
                 <strong id="api-status">Checking</strong>
                 <small id="last-result-detail">No demo signal yet.</small>
               </article>
               <article>
-                <span>Captured orders</span>
+                <span data-i18n="capturedOrders">Captured orders</span>
                 <strong id="order-count">0</strong>
-                <small>Hidden from public storefront</small>
+                <small data-i18n="hiddenFromPublic">Hidden from public storefront</small>
               </article>
             </div>
             <div class="signal-feed">
               <div>
-                <span>Signal feed</span>
+                <span data-i18n="signalFeed">Signal feed</span>
                 <strong id="last-result">No requests yet</strong>
               </div>
-              <button id="create-order" type="button">Create sample order</button>
+              <button id="create-order" type="button" data-i18n="createSampleOrder">Create sample order</button>
             </div>
           </aside>
         </div>
 
         <section class="scenario-section">
           <div>
-            <p>Scenario probes</p>
-            <h2>Trigger focused symptoms.</h2>
+            <p data-i18n="scenarioProbes">Scenario probes</p>
+            <h2 data-i18n="scenarioProbesTitle">Trigger focused symptoms.</h2>
           </div>
           <div id="demo-actions" class="demo-actions"></div>
         </section>
 
         <section class="scenario-section">
           <div>
-            <p>Kubernetes-only scenarios</p>
-            <h2>Run these from PowerShell when the story needs cluster state changes.</h2>
+            <p data-i18n="k8sOnly">Kubernetes-only scenarios</p>
+            <h2 data-i18n="k8sOnlyTitle">Run these from PowerShell when the story needs cluster state changes.</h2>
           </div>
           <div class="command-grid">
             <article>
@@ -224,7 +232,7 @@
               <code>.\scripts\demo-image-pullbackoff.ps1 -Mode broken</code>
             </article>
             <article>
-              <span>Service selector break</span>
+              <span data-i18n="serviceSelectorBreak">Service selector break</span>
               <code>.\scripts\demo-service-selector.ps1 -Mode broken</code>
             </article>
           </div>
