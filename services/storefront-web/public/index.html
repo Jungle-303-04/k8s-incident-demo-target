@@ -1,87 +1,151 @@
 <!doctype html>
-<html lang="ko">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>GreenCart Lab</title>
+    <title>GreenCart Home</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
+    <div class="announcement">Adaptive living drop ships this week - room kits, smart storage, ambient light</div>
+
     <header class="site-header">
-      <div class="header-inner">
-        <a class="brand" href="/" aria-label="GreenCart Lab home">
-          <span class="brand-mark">G</span>
-          <span>GreenCart Lab</span>
-        </a>
-        <div class="search-box" role="search">
-          <span>오늘의 장애 상품을 검색해보세요</span>
-          <button id="refresh-orders" type="button">새로고침</button>
-        </div>
-        <div class="version-pill">
-          <span>APP_VERSION</span>
-          <strong id="app-version">loading</strong>
-        </div>
-      </div>
-      <nav class="category-nav" aria-label="Product categories">
-        <a href="#products">베스트</a>
-        <a href="#products">생활</a>
-        <a href="#products">개발자 굿즈</a>
-        <a href="#products">배송</a>
-        <a href="#products">장애 테스트</a>
+      <a class="brand" href="/" aria-label="GreenCart Home">
+        <span class="brand-mark">G</span>
+        <span>GreenCart Home</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#shop">Shop</a>
+        <a href="#rooms">Rooms</a>
+        <a href="#edit">The edit</a>
+        <a href="#services">Services</a>
       </nav>
+      <div class="header-actions">
+        <button id="refresh-orders" type="button">Search</button>
+        <a href="#shop">Bag</a>
+      </div>
     </header>
 
-    <main class="shell">
-      <section class="hero">
-        <img src="/assets/commerce-hero.png" alt="GreenCart Lab 상품 진열" />
-        <div class="hero-copy">
-          <p class="eyebrow">Kubernetes Demo Target</p>
-          <h1>장애를 장바구니에 담는 쇼핑몰</h1>
-          <p>상품 카드가 실제 API 요청을 만들고, 주문/지연/오류/메모리 압박 신호가 로그와 메트릭에 쌓입니다.</p>
-        </div>
-      </section>
-
-      <section class="status-grid" aria-label="Runtime status">
-        <div class="status-panel">
-          <span class="label">API 연결 상태</span>
-          <strong id="api-status">확인 중</strong>
-          <small id="api-detail">storefront-web 내부 프록시를 통해 orders-api를 호출합니다.</small>
-        </div>
-        <div class="status-panel">
-          <span class="label">마지막 상품 액션</span>
-          <strong id="last-result">아직 요청 없음</strong>
-          <small id="last-result-detail">상품을 선택하면 결과가 여기에 표시됩니다.</small>
-        </div>
-        <div class="status-panel compact">
-          <span class="label">주문 수</span>
-          <strong id="order-count">0개</strong>
-          <small>orders-api 메모리 주문장</small>
-        </div>
-      </section>
-
-      <section class="catalog-section" id="products">
-        <div class="section-head">
-          <div>
-            <p class="eyebrow">Live Product Signals</p>
-            <h2>오늘의 데모 상품</h2>
+    <main>
+      <section class="hero" id="shop">
+        <div class="hero-media">
+          <img src="/assets/future-hero.png" alt="Adaptive home living room kit with desk, storage, lighting, and textiles" />
+          <div class="hero-title">
+            <p>New room system</p>
+            <h1>Home, rewritten for the next shift.</h1>
           </div>
-          <span id="product-count">0개 상품</span>
         </div>
-        <div id="products-grid" class="products-grid"></div>
+        <aside class="hero-buy">
+          <span class="pill">Curated kit</span>
+          <h2>Orbit Room Kit</h2>
+          <p>A compact living system with adaptive desk, modular storage, ambient lamp, and textile layers.</p>
+          <div class="price-row">
+            <strong>KRW 219,000</strong>
+            <span>Ships from nearby stock</span>
+          </div>
+          <button type="button" data-product-id="room-kit">Request quote</button>
+          <small>Designed for studios, hybrid work, and homes that change from morning to night.</small>
+        </aside>
       </section>
 
-      <section class="orders-section">
-        <div class="section-head">
+      <section id="demo-controls" class="demo-controls" hidden>
+        <div class="demo-copy">
+          <p>Presenter Mode</p>
+          <h2>Hidden incident controls</h2>
+          <span>The public storefront stays clean. Operational signals only appear here.</span>
+        </div>
+        <div id="demo-actions" class="demo-actions"></div>
+        <div class="telemetry-grid">
+          <article>
+            <span>Runtime</span>
+            <strong id="app-version">loading</strong>
+            <small id="api-detail">Waiting for orders-api.</small>
+          </article>
+          <article>
+            <span>Signal</span>
+            <strong id="api-status">Checking</strong>
+            <small id="last-result-detail">No demo signal yet.</small>
+          </article>
+          <article>
+            <span>Captured orders</span>
+            <strong id="order-count">0</strong>
+            <small>Hidden from public storefront</small>
+          </article>
+        </div>
+        <div class="signal-feed">
           <div>
-            <p class="eyebrow">Order Feed</p>
-            <h2>실시간 주문 내역</h2>
+            <span>Signal feed</span>
+            <strong id="last-result">No requests yet</strong>
           </div>
-          <button id="create-order" class="secondary-button" type="button">랜덤 주문 생성</button>
+          <button id="create-order" type="button">Create sample order</button>
         </div>
         <div id="orders" class="orders"></div>
       </section>
+
+      <section class="room-strip" id="rooms" aria-label="Shop by room">
+        <article class="room-tile office">
+          <span>01</span>
+          <strong>Focus room</strong>
+          <p>Desk, light, chair, cable-free storage.</p>
+        </article>
+        <article class="room-tile living">
+          <span>02</span>
+          <strong>Reset lounge</strong>
+          <p>Soft textiles and modular objects.</p>
+        </article>
+        <article class="room-tile pantry">
+          <span>03</span>
+          <strong>Smart pantry</strong>
+          <p>Stackable storage and restock flow.</p>
+        </article>
+      </section>
+
+      <section class="product-section" id="edit">
+        <div class="section-heading">
+          <p>The adaptive living edit</p>
+          <h2>Build the room in pieces.</h2>
+        </div>
+        <div id="collections" class="product-grid"></div>
+      </section>
+
+      <section class="editorial-split">
+        <div class="split-copy">
+          <p>Designed like a retail service</p>
+          <h2>Browse first. Decide fast. Checkout when the room makes sense.</h2>
+        </div>
+        <div class="split-cards">
+          <article>
+            <span>Smart stock</span>
+            <strong>Check availability before the bag.</strong>
+          </article>
+          <article>
+            <span>Room quote</span>
+            <strong>Bundle furniture without leaving the flow.</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="services" id="services">
+        <article>
+          <span>Pickup</span>
+          <strong>Reserve nearby stock</strong>
+          <p>Choose a pickup window for smaller items and room-kit samples.</p>
+        </article>
+        <article>
+          <span>Delivery</span>
+          <strong>One-room delivery</strong>
+          <p>Furniture and home goods arrive together for easier setup.</p>
+        </article>
+        <article>
+          <span>Planning</span>
+          <strong>Preview the room</strong>
+          <p>Compare room kits before committing to a larger purchase.</p>
+        </article>
+      </section>
     </main>
 
+    <div id="bag-toast" class="bag-toast" role="status" aria-live="polite" hidden></div>
     <script src="/app.js" type="module"></script>
   </body>
 </html>

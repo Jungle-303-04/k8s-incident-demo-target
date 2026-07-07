@@ -184,14 +184,14 @@ class Metrics:
 metrics = Metrics()
 
 orders = [
-    {"id": 1001, "item": "Jungle Hoodie", "quantity": 1, "status": "paid"},
-    {"id": 1002, "item": "Kubernetes Sticker Pack", "quantity": 3, "status": "packing"},
+    {"id": 1001, "item": "NORD Desk 120x60", "quantity": 1, "status": "paid"},
+    {"id": 1002, "item": "BIRCH Wall Shelf", "quantity": 2, "status": "packing"},
 ]
 next_order_id = 1003
 
 
 class OrderCreate(BaseModel):
-    item: str = Field(default="Demo Coffee Beans", min_length=1, max_length=80)
+    item: str = Field(default="NORD Desk 120x60", min_length=1, max_length=80)
     quantity: int = Field(default=1, ge=1, le=20)
 
 

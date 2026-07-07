@@ -2,13 +2,13 @@
 
 Kubernetes 운영/진단 서비스 발표에서 관찰 대상으로 쓰기 위한 작은 데모 앱입니다.
 
-이 레포는 실제 쇼핑몰을 만들기 위한 서비스가 아닙니다. `GreenCart Lab`이라는 가상의 쇼핑몰 UI를 통해 Kubernetes 안의 앱을 관찰하고, 배포 변화와 장애 신호를 설명하는 장면을 보여주기 위한 "타겟 서비스"입니다.
+이 레포는 실제 쇼핑몰을 만들기 위한 서비스가 아닙니다. `GreenCart Home`이라는 가상의 홈퍼니싱 쇼핑몰 UI를 통해 정상적인 사용자 흐름 안에서 Kubernetes 배포 변화와 장애 신호를 관찰하기 위한 "타겟 서비스"입니다.
 
 ## 쉬운 비유
 
 이 데모는 작은 매장처럼 보면 됩니다.
 
-- `storefront-web`: 손님이 보는 가상 쇼핑몰 화면입니다. 손님은 여기서 상품을 구매하거나 장애 테스트 상품을 눌러 신호를 만듭니다.
+- `storefront-web`: 손님이 보는 영어 기반 가상 홈퍼니싱 쇼핑몰 화면입니다. 손님은 room ideas를 보고, 상품을 add to bag 하거나 buy now 흐름을 시도합니다.
 - `orders-api`: 매장 안쪽 주방입니다. 실제 주문 목록을 들고 있고, 주문 생성 요청을 처리합니다.
 - Kubernetes `Deployment`: 같은 직원을 여러 명 세워두는 방식입니다. 한 명이 교대하거나 새 버전으로 바뀌어도 매장은 계속 돌아가야 합니다.
 - Kubernetes `Service`: 손님이나 다른 직원이 "지금 어느 직원에게 말해야 하지?"를 몰라도 항상 같은 창구로 연결해 주는 안내 데스크입니다.
@@ -32,11 +32,12 @@ Kubernetes 운영/진단 서비스 발표에서 관찰 대상으로 쓰기 위�
 
 ### storefront-web
 
-- `GreenCart Lab` 콘셉트의 가상 쇼핑몰 UI
-- 일반 상품 구매, 결제/재고 확인, 느린 배송, 품절 500, 결제 timeout, 메모리 압박 상품 제공
-- 상품 카드 클릭이 내부적으로 `orders-api`를 호출하고 로그/메트릭 신호를 만듦
-- 화면에 `APP_VERSION`, API 연결 상태, 마지막 상품 액션, 실시간 주문 내역 표시
-- Kubernetes rollout 데모를 위해 `APP_VERSION` 환경변수를 바로 보여줌
+- `GreenCart Home` 콘셉트의 가상 홈퍼니싱 쇼핑몰 UI
+- Shop by room, delivery/pickup 안내, view details, add to bag, buy now 같은 일반 쇼핑몰 흐름 제공
+- 특정 사용자 행동이 내부적으로 catalog latency, catalog 500, inventory timeout 같은 운영 신호를 만듦
+- 발표자용 숨김 컨트롤은 `http://localhost:8080/?demo=true`에서만 표시
+- 공개 화면에는 운영 상태, 주문 목록, 런타임 값을 노출하지 않음
+- Kubernetes rollout 데모의 `APP_VERSION` 값과 주문/신호 내역은 `?demo=true` 발표자 모드에서만 확인
 
 ### orders-api
 
@@ -105,6 +106,90 @@ docker compose up --build
 ```powershell
 docker compose down
 Remove-Item Env:\DEMO_MODE -ErrorAction SilentlyContinue
+```
+
+## 테스트 방법
+
+레포를 받은 뒤에는 아래 순서로 확인하면 됩니다.
+
+### 1. 정적 검증
+
+애플리케이션 코드, PowerShell 스크립트, Docker Compose 설정, Kubernetes manifest가 깨지지 않았는지 먼저 확인합니다.
+
+```powershell
+node --check services\storefront-web\server.js
+node --check services\storefront-web\public\app.js
+py -3 -m py_compile services\orders-api\app\main.py
+
+Get-ChildItem scripts -Filter *.ps1 | ForEach-Object {
+  $null = [scriptblock]::Create((Get-Content -Raw -LiteralPath $_.FullName))
+  "OK $($_.Name)"
+}
+
+docker compose config
+kubectl kustomize deploy\k8s
+```
+
+### 2. 로컬 런타임 검증
+
+두 서비스를 Docker Compose로 띄웁니다.
+
+```powershell
+docker compose up --build -d
+```
+
+API와 메트릭을 확인합니다.
+
+```powershell
+Invoke-RestMethod http://localhost:8000/healthz
+Invoke-RestMethod http://localhost:8000/readyz
+Invoke-RestMethod http://localhost:8000/api/orders
+curl.exe http://localhost:8000/metrics
+```
+
+브라우저에서 화면을 확인합니다.
+
+```powershell
+Start-Process http://localhost:8080
+Start-Process "http://localhost:8080/?demo=true"
+```
+
+확인 기준:
+
+- `http://localhost:8080`: 일반 쇼핑몰처럼 보여야 하며 `APP_VERSION`, 주문 목록, API 연결 상태, 데모 컨트롤이 보이면 안 됩니다.
+- `Add to bag`, `View details`, `Buy now`, `Request quote`를 눌렀을 때 공개 화면에는 쇼핑몰용 toast만 보여야 합니다.
+- `http://localhost:8080/?demo=true`: 발표자용 숨김 패널, 런타임 값, 주문 신호, 장애 트리거 버튼이 보여야 합니다.
+
+### 3. 장애 신호 검증
+
+정상 쇼핑 흐름이 내부적으로 장애 신호를 만드는지 확인합니다.
+
+```powershell
+# 느린 상품 상세 조회
+Measure-Command { Invoke-RestMethod http://localhost:8000/api/orders/slow }
+
+# 의도적인 500 응답
+try {
+  Invoke-RestMethod http://localhost:8000/api/orders/error
+} catch {
+  $_.Exception.Response.StatusCode.value__
+}
+
+# 외부 의존성 timeout 시뮬레이션
+try {
+  Invoke-RestMethod "http://localhost:8000/api/orders/checkout?mode=timeout"
+} catch {
+  $_.Exception.Response.StatusCode.value__
+}
+
+# 메트릭 카운터 확인
+curl.exe http://localhost:8000/metrics
+```
+
+정리:
+
+```powershell
+docker compose down
 ```
 
 ## Docker 이미지 빌드
@@ -189,9 +274,10 @@ kubectl -n demo-target port-forward service/storefront-web 8080:8080
 
 브라우저에서 `http://localhost:8080`을 열고:
 
-1. 상품 카드와 주문 내역이 보이는지 확인
-2. 일반 상품의 `구매하기` 또는 `담기` 클릭
-3. `API 연결 상태`, `마지막 상품 액션`, 주문 수 변화를 확인
+1. 추천 상품과 room section이 보이는지 확인
+2. 일반 상품의 `Add to bag`, `Add`, 또는 `Buy now` 클릭
+3. 공개 화면에는 장바구니 toast만 보이고, 주문 수/운영 상태가 노출되지 않는지 확인
+4. 발표자 패널이 필요하면 `http://localhost:8080/?demo=true`에서 런타임 값과 주문 신호를 확인
 
 로그:
 
@@ -222,7 +308,7 @@ curl.exe http://localhost:8000/metrics
 kubectl -n demo-target get pods -w
 ```
 
-브라우저를 새로고침하면 `APP_VERSION` 값이 `2.0.0`으로 바뀝니다.
+`http://localhost:8080/?demo=true`를 새로고침하면 발표자 패널의 `APP_VERSION` 값이 `2.0.0`으로 바뀝니다.
 
 직접 명령으로도 가능합니다.
 
@@ -235,7 +321,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 
 - 새 ReplicaSet 생성
 - Pod 교체
-- 화면의 `APP_VERSION` 변화
+- 발표자 패널의 `APP_VERSION` 변화
 - 서비스 주소는 그대로인데 내부 Pod만 바뀌는 점
 
 ### 3. 장애 시나리오
@@ -248,7 +334,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 .\scripts\demo-failure-mode.ps1 -Mode slow
 ```
 
-브라우저에서 `느린 배송 체험권` 상품을 누르면 응답이 느려집니다.
+브라우저에서 `Calm Weave Cover`의 `View details`를 누르면 상품 상세 조회가 느려집니다.
 
 에러 모드:
 
@@ -256,7 +342,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 .\scripts\demo-failure-mode.ps1 -Mode error
 ```
 
-브라우저에서 `품절 500 테스트 상품`을 누르면 주문 API 실패를 화면에서 볼 수 있습니다. `DEMO_MODE=error`에서는 readiness probe도 실패합니다.
+브라우저에서 `LUMA Adaptive Lamp`의 `View details`를 누르면 상품 상세 API 실패를 화면에서 볼 수 있습니다. `DEMO_MODE=error`에서는 readiness probe도 실패합니다.
 
 불안정 모드:
 
@@ -319,7 +405,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 | 메모리 압박 | 요청 처리 중 메모리 사용량이 치솟음 | `.\scripts\demo-memory-pressure.ps1 -Megabytes 96` |
 | Service selector 오류 | Pod는 Running인데 Service endpoint가 사라져 503/502 발생 | `.\scripts\demo-service-selector.ps1 -Mode broken` |
 
-외부 API/DB 장애는 화면의 `결제 확인`, `결제 타임아웃 박스` 상품으로 확인합니다.
+외부 API/DB 장애는 화면의 `ERGO Mesh Chair` `Buy now`와 `STACK Storage Cube 6P` `Add to bag` 흐름으로 확인합니다. 발표자용 컨트롤을 보고 싶다면 `http://localhost:8080/?demo=true`로 접속합니다.
 
 ```powershell
 .\scripts\demo-dependency-mode.ps1 -Mode slow

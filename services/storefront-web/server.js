@@ -93,7 +93,8 @@ async function proxyOrdersApi(req, res) {
 }
 
 async function serveStatic(req, res) {
-  const requestedPath = req.url === "/" ? "/index.html" : req.url.split("?")[0];
+  const pathOnly = req.url.split("?")[0];
+  const requestedPath = pathOnly === "/" ? "/index.html" : pathOnly;
   const safePath = normalize(requestedPath).replace(/^(\.\.[/\\])+/, "");
   const filePath = join(publicDir, safePath);
   const extension = extname(filePath);
