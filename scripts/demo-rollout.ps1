@@ -1,6 +1,6 @@
 param(
     [string]$Version = "2.0.0",
-    [string]$Namespace = "demo-target"
+    [string]$Namespace = "sandbox"
 )
 
 $ErrorActionPreference = "Stop"

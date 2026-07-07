@@ -203,8 +203,8 @@ foreach ($phase in $phases) {
 
 Write-Host ""
 Write-Host "Next checks:"
-Write-Host "  kubectl -n demo-target logs deployment/orders-api --tail=80"
-Write-Host "  kubectl -n demo-target port-forward service/orders-api 8000:8000"
+Write-Host "  kubectl -n sandbox logs deployment/orders-api --tail=80"
+Write-Host "  kubectl -n sandbox port-forward service/orders-api 8000:8000"
 Write-Host "  curl.exe http://localhost:8000/metrics"
 Write-Host ""
 Write-Host "Optional final outage step:"

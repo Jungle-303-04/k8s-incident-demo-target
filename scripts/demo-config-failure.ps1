@@ -1,7 +1,7 @@
 param(
     [ValidateSet("normal", "bad-url")]
     [string]$Mode = "bad-url",
-    [string]$Namespace = "demo-target"
+    [string]$Namespace = "sandbox"
 )
 
 $ErrorActionPreference = "Stop"

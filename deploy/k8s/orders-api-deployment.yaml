@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: orders-api
-  namespace: demo-target
   labels:
     app.kubernetes.io/name: orders-api
     app.kubernetes.io/part-of: final-demo-target
@@ -24,7 +23,7 @@ spec:
     spec:
       containers:
         - name: orders-api
-          image: final-demo-target/orders-api:local
+          image: 183548421506.dkr.ecr.ap-northeast-2.amazonaws.com/final-demo-target/orders-api:cb47853c0367
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

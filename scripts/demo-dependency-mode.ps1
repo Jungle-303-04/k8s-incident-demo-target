@@ -4,7 +4,7 @@ param(
     [string]$BaseUrl = "http://localhost:8080",
     [int]$Requests = 8,
     [int]$DelayMilliseconds = 400,
-    [string]$Namespace = "demo-target",
+    [string]$Namespace = "sandbox",
     [switch]$SetClusterMode
 )
 

@@ -1,7 +1,7 @@
 param(
     [ValidateSet("normal", "slow", "error", "unstable")]
     [string]$Mode = "normal",
-    [string]$Namespace = "demo-target"
+    [string]$Namespace = "sandbox"
 )
 
 $ErrorActionPreference = "Stop"

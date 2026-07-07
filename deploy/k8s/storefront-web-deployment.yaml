@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: storefront-web
-  namespace: demo-target
   labels:
     app.kubernetes.io/name: storefront-web
     app.kubernetes.io/part-of: final-demo-target
@@ -24,7 +23,7 @@ spec:
     spec:
       containers:
         - name: storefront-web
-          image: final-demo-target/storefront-web:local
+          image: 183548421506.dkr.ecr.ap-northeast-2.amazonaws.com/final-demo-target/storefront-web:cb47853c0367
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -58,4 +57,3 @@ spec:
             limits:
               cpu: 200m
               memory: 160Mi
-

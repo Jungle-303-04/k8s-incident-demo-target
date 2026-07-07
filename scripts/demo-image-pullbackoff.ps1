@@ -1,7 +1,7 @@
 param(
     [ValidateSet("normal", "broken")]
     [string]$Mode = "broken",
-    [string]$Namespace = "demo-target"
+    [string]$Namespace = "sandbox"
 )
 
 $ErrorActionPreference = "Stop"
@@ -9,7 +9,7 @@ $ErrorActionPreference = "Stop"
 $image = if ($Mode -eq "broken") {
     "final-demo-target/orders-api:missing-demo-tag"
 } else {
-    "final-demo-target/orders-api:local"
+    "183548421506.dkr.ecr.ap-northeast-2.amazonaws.com/final-demo-target/orders-api:cb47853c0367"
 }
 
 kubectl -n $Namespace set image deployment/orders-api orders-api=$image

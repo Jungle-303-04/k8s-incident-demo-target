@@ -23,10 +23,33 @@ Kubernetes 운영/진단 서비스 발표에서 관찰 대상으로 쓰기 위�
 ├── services
 │   ├── storefront-web      # Node.js 웹 화면 + orders-api 프록시
 │   └── orders-api          # FastAPI 주문 API + JSON 로그 + Prometheus 메트릭
-├── deploy/k8s              # Namespace, Deployment, Service, ConfigMap
+├── deploy/k8s              # sandbox namespace용 Kustomize 배포 매니페스트
 ├── scripts                 # Windows PowerShell용 데모 스크립트
 └── docker-compose.yml      # Kubernetes 없이 로컬에서 두 서비스 실행
 ```
+
+## 라이브 데모 배포 기준
+
+발표 환경에서는 이 레포를 플랫폼 콘솔의 레포 연결 위저드에 연결합니다.
+
+- repo: `Jungle-303-04/k8s-incident-demo-target`
+- branch: `main`
+- manifest path: `deploy/k8s`
+- namespace: `sandbox`
+- public service: `storefront-web` `LoadBalancer`
+- images:
+  - `183548421506.dkr.ecr.ap-northeast-2.amazonaws.com/final-demo-target/orders-api:cb47853c0367`
+  - `183548421506.dkr.ecr.ap-northeast-2.amazonaws.com/final-demo-target/storefront-web:cb47853c0367`
+
+`deploy/k8s/kustomization.yaml`이 `namespace: sandbox`를 지정합니다. target cluster agent는 `sandbox` 안의 workload/service/configmap 쓰기만 허용하므로, 이 매니페스트는 별도 `Namespace` 리소스를 만들지 않습니다.
+
+발표자는 쇼핑몰 URL 뒤에 `?demo=true`를 붙여 Scenario Console을 엽니다. 장애 유발은 PowerShell 스크립트보다 브라우저 Scenario Console을 우선 사용합니다.
+
+```text
+https://<storefront-load-balancer>/?demo=true
+```
+
+PowerShell 스크립트는 로컬/kind 리허설 또는 수동 백업 절차용 참고 자료입니다.
 
 ## 서비스 동작
 
@@ -233,14 +256,14 @@ kind create cluster
 웹 화면 열기:
 
 ```powershell
-kubectl -n demo-target port-forward service/storefront-web 8080:8080
+kubectl -n sandbox port-forward service/storefront-web 8080:8080
 Start-Process http://localhost:8080
 ```
 
 API 메트릭 보기:
 
 ```powershell
-kubectl -n demo-target port-forward service/orders-api 8000:8000
+kubectl -n sandbox port-forward service/orders-api 8000:8000
 curl.exe http://localhost:8000/metrics
 ```
 
@@ -255,10 +278,10 @@ docker push your-registry/orders-api:demo
 docker push your-registry/storefront-web:demo
 
 kubectl apply -k deploy/k8s
-kubectl -n demo-target set image deployment/orders-api orders-api=your-registry/orders-api:demo
-kubectl -n demo-target set image deployment/storefront-web storefront-web=your-registry/storefront-web:demo
-kubectl -n demo-target rollout status deployment/orders-api
-kubectl -n demo-target rollout status deployment/storefront-web
+kubectl -n sandbox set image deployment/orders-api orders-api=your-registry/orders-api:demo
+kubectl -n sandbox set image deployment/storefront-web storefront-web=your-registry/storefront-web:demo
+kubectl -n sandbox rollout status deployment/orders-api
+kubectl -n sandbox rollout status deployment/storefront-web
 ```
 
 ## 발표 시나리오
@@ -268,8 +291,8 @@ kubectl -n demo-target rollout status deployment/storefront-web
 목표: 웹 서비스가 API를 호출하고, 로그와 메트릭이 정상적으로 쌓이는 모습을 보여줍니다.
 
 ```powershell
-kubectl -n demo-target get pods
-kubectl -n demo-target port-forward service/storefront-web 8080:8080
+kubectl -n sandbox get pods
+kubectl -n sandbox port-forward service/storefront-web 8080:8080
 ```
 
 브라우저에서 `http://localhost:8080`을 열고:
@@ -282,14 +305,14 @@ kubectl -n demo-target port-forward service/storefront-web 8080:8080
 로그:
 
 ```powershell
-kubectl -n demo-target logs deployment/orders-api --tail=30
-kubectl -n demo-target logs deployment/storefront-web --tail=30
+kubectl -n sandbox logs deployment/orders-api --tail=30
+kubectl -n sandbox logs deployment/storefront-web --tail=30
 ```
 
 메트릭:
 
 ```powershell
-kubectl -n demo-target port-forward service/orders-api 8000:8000
+kubectl -n sandbox port-forward service/orders-api 8000:8000
 curl.exe http://localhost:8000/metrics
 ```
 
@@ -305,7 +328,7 @@ curl.exe http://localhost:8000/metrics
 
 ```powershell
 .\scripts\demo-rollout.ps1 -Version 2.0.0
-kubectl -n demo-target get pods -w
+kubectl -n sandbox get pods -w
 ```
 
 `http://localhost:8080/?demo=true`를 새로고침하면 Scenario Console의 `APP_VERSION` 값이 `2.0.0`으로 바뀝니다.
@@ -313,8 +336,8 @@ kubectl -n demo-target get pods -w
 직접 명령으로도 가능합니다.
 
 ```powershell
-kubectl -n demo-target set env deployment/storefront-web APP_VERSION=2.1.0
-kubectl -n demo-target rollout status deployment/storefront-web
+kubectl -n sandbox set env deployment/storefront-web APP_VERSION=2.1.0
+kubectl -n sandbox rollout status deployment/storefront-web
 ```
 
 관찰 포인트:
@@ -441,12 +464,12 @@ Kubernetes 자체 장애는 `kubectl get pods`, `kubectl describe pod`, `kubectl
 ## 빠른 명령 모음
 
 ```powershell
-kubectl -n demo-target get deploy,rs,pods,svc
-kubectl -n demo-target describe deployment/orders-api
-kubectl -n demo-target logs deployment/orders-api --tail=50
-kubectl -n demo-target logs deployment/storefront-web --tail=50
-kubectl -n demo-target rollout history deployment/storefront-web
-kubectl -n demo-target rollout undo deployment/storefront-web
+kubectl -n sandbox get deploy,rs,pods,svc
+kubectl -n sandbox describe deployment/orders-api
+kubectl -n sandbox logs deployment/orders-api --tail=50
+kubectl -n sandbox logs deployment/storefront-web --tail=50
+kubectl -n sandbox rollout history deployment/storefront-web
+kubectl -n sandbox rollout undo deployment/storefront-web
 ```
 
 ## 설계 의도

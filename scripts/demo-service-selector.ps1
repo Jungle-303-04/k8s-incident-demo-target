@@ -1,7 +1,7 @@
 param(
     [ValidateSet("normal", "broken")]
     [string]$Mode = "broken",
-    [string]$Namespace = "demo-target"
+    [string]$Namespace = "sandbox"
 )
 
 $ErrorActionPreference = "Stop"

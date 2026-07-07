@@ -31,6 +31,6 @@ for ($i = 1; $i -le $Requests; $i++) {
 
 Write-Host ""
 Write-Host "Try:"
-Write-Host "  kubectl -n demo-target top pod"
-Write-Host "  kubectl -n demo-target logs deployment/orders-api --tail=50"
+Write-Host "  kubectl -n sandbox top pod"
+Write-Host "  kubectl -n sandbox logs deployment/orders-api --tail=50"
 Write-Host "For an actual OOM-style demo, run with a higher -Megabytes value carefully."

@@ -115,6 +115,6 @@ for ($i = 1; $i -le $Requests; $i++) {
 
 Write-Host ""
 Write-Host "Next checks:"
-Write-Host "  kubectl -n demo-target logs deployment/orders-api --tail=50"
-Write-Host "  kubectl -n demo-target port-forward service/orders-api 8000:8000"
+Write-Host "  kubectl -n sandbox logs deployment/orders-api --tail=50"
+Write-Host "  kubectl -n sandbox port-forward service/orders-api 8000:8000"
 Write-Host "  curl.exe http://localhost:8000/metrics"
