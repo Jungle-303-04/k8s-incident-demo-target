@@ -1,0 +1,14 @@
+{
+  "name": "storefront-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simple demo storefront web service for Kubernetes rollout and diagnostics presentations.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
+

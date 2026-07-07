@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GreenCart Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="GreenCart Lab home">
+          <span class="brand-mark">G</span>
+          <span>GreenCart Lab</span>
+        </a>
+        <div class="search-box" role="search">
+          <span>오늘의 장애 상품을 검색해보세요</span>
+          <button id="refresh-orders" type="button">새로고침</button>
+        </div>
+        <div class="version-pill">
+          <span>APP_VERSION</span>
+          <strong id="app-version">loading</strong>
+        </div>
+      </div>
+      <nav class="category-nav" aria-label="Product categories">
+        <a href="#products">베스트</a>
+        <a href="#products">생활</a>
+        <a href="#products">개발자 굿즈</a>
+        <a href="#products">배송</a>
+        <a href="#products">장애 테스트</a>
+      </nav>
+    </header>
+
+    <main class="shell">
+      <section class="hero">
+        <img src="/assets/commerce-hero.png" alt="GreenCart Lab 상품 진열" />
+        <div class="hero-copy">
+          <p class="eyebrow">Kubernetes Demo Target</p>
+          <h1>장애를 장바구니에 담는 쇼핑몰</h1>
+          <p>상품 카드가 실제 API 요청을 만들고, 주문/지연/오류/메모리 압박 신호가 로그와 메트릭에 쌓입니다.</p>
+        </div>
+      </section>
+
+      <section class="status-grid" aria-label="Runtime status">
+        <div class="status-panel">
+          <span class="label">API 연결 상태</span>
+          <strong id="api-status">확인 중</strong>
+          <small id="api-detail">storefront-web 내부 프록시를 통해 orders-api를 호출합니다.</small>
+        </div>
+        <div class="status-panel">
+          <span class="label">마지막 상품 액션</span>
+          <strong id="last-result">아직 요청 없음</strong>
+          <small id="last-result-detail">상품을 선택하면 결과가 여기에 표시됩니다.</small>
+        </div>
+        <div class="status-panel compact">
+          <span class="label">주문 수</span>
+          <strong id="order-count">0개</strong>
+          <small>orders-api 메모리 주문장</small>
+        </div>
+      </section>
+
+      <section class="catalog-section" id="products">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Live Product Signals</p>
+            <h2>오늘의 데모 상품</h2>
+          </div>
+          <span id="product-count">0개 상품</span>
+        </div>
+        <div id="products-grid" class="products-grid"></div>
+      </section>
+
+      <section class="orders-section">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Order Feed</p>
+            <h2>실시간 주문 내역</h2>
+          </div>
+          <button id="create-order" class="secondary-button" type="button">랜덤 주문 생성</button>
+        </div>
+        <div id="orders" class="orders"></div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

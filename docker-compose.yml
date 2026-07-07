@@ -1,0 +1,27 @@
+services:
+  orders-api:
+    build:
+      context: ./services/orders-api
+    image: final-demo-target/orders-api:local
+    container_name: demo-orders-api
+    environment:
+      APP_VERSION: "1.0.0"
+      DEMO_MODE: "${DEMO_MODE:-normal}"
+      DEPENDENCY_MODE: "${DEPENDENCY_MODE:-normal}"
+      LOG_LEVEL: "INFO"
+    ports:
+      - "8000:8000"
+
+  storefront-web:
+    build:
+      context: ./services/storefront-web
+    image: final-demo-target/storefront-web:local
+    container_name: demo-storefront-web
+    environment:
+      APP_VERSION: "${APP_VERSION:-1.0.0}"
+      ORDERS_API_URL: "http://orders-api:8000"
+      PORT: "8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - orders-api

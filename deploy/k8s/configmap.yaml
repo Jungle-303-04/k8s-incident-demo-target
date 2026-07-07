@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: demo-target-config
+  namespace: demo-target
+data:
+  DEMO_MODE: normal
+  DEPENDENCY_MODE: normal
+  ORDERS_API_URL: http://orders-api:8000
