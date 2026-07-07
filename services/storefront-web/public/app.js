@@ -217,6 +217,131 @@ const state = {
       ],
     },
     {
+      id: "checkout-timeout-spike",
+      label: "Checkout timeout spike",
+      eyebrow: "Payment edge",
+      description: "Checkout starts normally, then dependency timeouts dominate the path.",
+      operatorView: "Watch 504s on checkout, dependency_timeout logs, and rising request duration.",
+      phases: [
+        {
+          name: "1-checkout-warmup",
+          label: "Checkout warmup",
+          requestType: "dependency",
+          dependencyMode: "normal",
+          requests: 3,
+          delayMs: 320,
+        },
+        {
+          name: "2-payment-lag",
+          label: "Payment lag",
+          requestType: "dependency",
+          dependencyMode: "slow",
+          requests: 1,
+          delayMs: 260,
+        },
+        {
+          name: "3-timeout-spike",
+          label: "Timeout spike",
+          requestType: "dependency",
+          dependencyMode: "timeout",
+          requests: 2,
+          delayMs: 220,
+        },
+      ],
+    },
+    {
+      id: "catalog-latency",
+      label: "Catalog latency wave",
+      eyebrow: "Browse path",
+      description: "Product browsing stays available but detail lookups become visibly slow.",
+      operatorView: "Watch slow endpoint logs and latency histogram buckets without many hard failures.",
+      phases: [
+        {
+          name: "1-browse-baseline",
+          label: "Browse baseline",
+          requestType: "read",
+          requests: 4,
+          delayMs: 240,
+        },
+        {
+          name: "2-detail-slowdown",
+          label: "Detail slowdown",
+          requestType: "slow",
+          requests: 2,
+          delayMs: 220,
+        },
+        {
+          name: "3-browse-retry",
+          label: "Browse retry",
+          requestType: "read",
+          requests: 3,
+          delayMs: 220,
+        },
+      ],
+    },
+    {
+      id: "catalog-5xx-spike",
+      label: "Catalog 5xx spike",
+      eyebrow: "Error budget",
+      description: "A product detail path starts returning concentrated HTTP 500 responses.",
+      operatorView: "Watch 5xx counters, intentional_error_endpoint logs, and error budget burn.",
+      phases: [
+        {
+          name: "1-catalog-baseline",
+          label: "Catalog baseline",
+          requestType: "read",
+          requests: 3,
+          delayMs: 220,
+        },
+        {
+          name: "2-error-spike",
+          label: "Error spike",
+          requestType: "error",
+          requests: 4,
+          delayMs: 180,
+        },
+        {
+          name: "3-post-spike-read",
+          label: "Post-spike read",
+          requestType: "read",
+          requests: 2,
+          delayMs: 220,
+        },
+      ],
+    },
+    {
+      id: "write-path-degradation",
+      label: "Write path degradation",
+      eyebrow: "Order creation",
+      description: "Order writes succeed first, then mixed slow and failed traffic appears.",
+      operatorView: "Watch order_created logs alongside slow and 500 request samples.",
+      phases: [
+        {
+          name: "1-write-baseline",
+          label: "Write baseline",
+          requestType: "write",
+          requests: 4,
+          delayMs: 220,
+        },
+        {
+          name: "2-mixed-degradation",
+          label: "Mixed degradation",
+          requestType: "traffic",
+          requests: 8,
+          delayMs: 190,
+          slowPercent: 35,
+          errorPercent: 20,
+        },
+        {
+          name: "3-write-recheck",
+          label: "Write recheck",
+          requestType: "write",
+          requests: 2,
+          delayMs: 240,
+        },
+      ],
+    },
+    {
       id: "resource-pressure",
       label: "Resource pressure burst",
       eyebrow: "Capacity signal",
@@ -247,6 +372,37 @@ const state = {
           holdSeconds: 2,
           requests: 2,
           delayMs: 320,
+        },
+      ],
+    },
+    {
+      id: "recovery-verification",
+      label: "Recovery verification",
+      eyebrow: "After fix",
+      description: "Run clean reads, writes, and checkout probes after mitigation.",
+      operatorView: "Watch normal 2xx traffic return after the incident story or a cluster rollback.",
+      phases: [
+        {
+          name: "1-read-check",
+          label: "Read check",
+          requestType: "read",
+          requests: 4,
+          delayMs: 220,
+        },
+        {
+          name: "2-write-check",
+          label: "Write check",
+          requestType: "write",
+          requests: 3,
+          delayMs: 220,
+        },
+        {
+          name: "3-checkout-check",
+          label: "Checkout check",
+          requestType: "dependency",
+          dependencyMode: "normal",
+          requests: 3,
+          delayMs: 260,
         },
       ],
     },
@@ -737,6 +893,23 @@ function getRampRequest(phase, index) {
     return { path: "/api-proxy/orders", method: "GET", body: null, kind: "read" };
   }
 
+  if (phase.requestType === "write") {
+    return {
+      path: "/api-proxy/orders",
+      method: "POST",
+      body: { item: `${phase.label} ${index}`, quantity: 1 },
+      kind: "write",
+    };
+  }
+
+  if (phase.requestType === "slow") {
+    return { path: "/api-proxy/orders/slow", method: "GET", body: null, kind: "slow" };
+  }
+
+  if (phase.requestType === "error") {
+    return { path: "/api-proxy/orders/error", method: "GET", body: null, kind: "500" };
+  }
+
   const roll = Math.random() * 100;
   const errorLimit = phase.errorPercent;
   const slowLimit = errorLimit + phase.slowPercent;
@@ -848,7 +1021,12 @@ async function runIncidentRamp() {
     }
 
     const summary = summarizeRampPhase(phaseResults);
-    const kind = summary.failures > 0 ? "bad" : phase.slowPercent > 0 ? "warn" : "ok";
+    const warningPhase =
+      phase.requestType === "slow" ||
+      phase.requestType === "memory" ||
+      phase.dependencyMode === "slow" ||
+      (phase.slowPercent || 0) > 0;
+    const kind = summary.failures > 0 ? "bad" : warningPhase ? "warn" : "ok";
     recordPresenterSignal(
       kind,
       `${phase.label} complete`,

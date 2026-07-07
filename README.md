@@ -388,7 +388,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 .\scripts\demo-incident-ramp.ps1 -RequestMultiplier 2
 ```
 
-브라우저에서 바로 실행하려면 `http://localhost:8080/?demo=true` Scenario Console을 열고 시나리오 카드를 선택한 뒤 `Start selected scenario`를 누릅니다. 기본 선택은 점진적 트래픽 장애이며, 외부 의존성 brownout과 메모리 압박 burst도 같은 화면에서 선택할 수 있습니다. 실행된 요청은 `orders-api` 로그와 `/metrics`에 신호를 쌓습니다.
+브라우저에서 바로 실행하려면 `http://localhost:8080/?demo=true` Scenario Console을 열고 시나리오 카드를 선택한 뒤 `Start selected scenario`를 누릅니다. 콘솔에는 점진적 트래픽 장애, dependency brownout, checkout timeout spike, catalog latency, catalog 5xx spike, write path degradation, resource pressure, recovery verification 시나리오가 준비되어 있습니다. 실행된 요청은 `orders-api` 로그와 `/metrics`에 신호를 쌓습니다.
 
 발표에서는 이 램프 스크립트를 먼저 쓰는 것이 자연스럽습니다. 서비스가 처음부터 바로 망가지는 것이 아니라, 정상 요청 사이에 느린 요청이 생기고, 그다음 500 응답이 섞이며, 마지막에는 운영자가 인시던트로 봐야 할 만큼 실패율이 올라가는 흐름을 보여줍니다.
 
