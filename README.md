@@ -35,9 +35,9 @@ Kubernetes 운영/진단 서비스 발표에서 관찰 대상으로 쓰기 위�
 - `GreenCart Home` 콘셉트의 가상 홈퍼니싱 쇼핑몰 UI
 - Shop by room, delivery/pickup 안내, view details, add to bag, buy now 같은 일반 쇼핑몰 흐름 제공
 - 특정 사용자 행동이 내부적으로 catalog latency, catalog 500, inventory timeout 같은 운영 신호를 만듦
-- 발표자용 숨김 컨트롤은 `http://localhost:8080/?demo=true`에서만 표시
+- 발표자용 Scenario Console은 `http://localhost:8080/?demo=true`에서 별도 화면으로 표시
 - 공개 화면에는 운영 상태, 주문 목록, 런타임 값을 노출하지 않음
-- Kubernetes rollout 데모의 `APP_VERSION` 값과 주문/신호 내역은 `?demo=true` 발표자 모드에서만 확인
+- Kubernetes rollout 데모의 `APP_VERSION` 값과 주문/신호 내역은 `?demo=true` Scenario Console에서만 확인
 
 ### orders-api
 
@@ -158,7 +158,7 @@ Start-Process "http://localhost:8080/?demo=true"
 
 - `http://localhost:8080`: 일반 쇼핑몰처럼 보여야 하며 `APP_VERSION`, 주문 목록, API 연결 상태, 데모 컨트롤이 보이면 안 됩니다.
 - `Add to bag`, `View details`, `Buy now`, `Request quote`를 눌렀을 때 공개 화면에는 쇼핑몰용 toast만 보여야 합니다.
-- `http://localhost:8080/?demo=true`: 발표자용 숨김 패널, 런타임 값, 주문 신호, 장애 트리거 버튼이 보여야 합니다.
+- `http://localhost:8080/?demo=true`: 상품 페이지가 아니라 발표용 Scenario Console이 보여야 하며 시나리오 선택 카드, 런타임 값, 주문 신호, 장애 트리거 버튼, `Start selected scenario`가 보여야 합니다.
 
 ### 3. 장애 신호 검증
 
@@ -277,7 +277,7 @@ kubectl -n demo-target port-forward service/storefront-web 8080:8080
 1. 추천 상품과 room section이 보이는지 확인
 2. 일반 상품의 `Add to bag`, `Add`, 또는 `Buy now` 클릭
 3. 공개 화면에는 장바구니 toast만 보이고, 주문 수/운영 상태가 노출되지 않는지 확인
-4. 발표자 패널이 필요하면 `http://localhost:8080/?demo=true`에서 런타임 값과 주문 신호를 확인
+4. 발표용 Scenario Console이 필요하면 `http://localhost:8080/?demo=true`에서 런타임 값과 주문 신호를 확인
 
 로그:
 
@@ -308,7 +308,7 @@ curl.exe http://localhost:8000/metrics
 kubectl -n demo-target get pods -w
 ```
 
-`http://localhost:8080/?demo=true`를 새로고침하면 발표자 패널의 `APP_VERSION` 값이 `2.0.0`으로 바뀝니다.
+`http://localhost:8080/?demo=true`를 새로고침하면 Scenario Console의 `APP_VERSION` 값이 `2.0.0`으로 바뀝니다.
 
 직접 명령으로도 가능합니다.
 
@@ -321,7 +321,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 
 - 새 ReplicaSet 생성
 - Pod 교체
-- 발표자 패널의 `APP_VERSION` 변화
+- Scenario Console의 `APP_VERSION` 변화
 - 서비스 주소는 그대로인데 내부 Pod만 바뀌는 점
 
 ### 3. 장애 시나리오
@@ -388,6 +388,8 @@ kubectl -n demo-target rollout status deployment/storefront-web
 .\scripts\demo-incident-ramp.ps1 -RequestMultiplier 2
 ```
 
+브라우저에서 바로 실행하려면 `http://localhost:8080/?demo=true` Scenario Console을 열고 시나리오 카드를 선택한 뒤 `Start selected scenario`를 누릅니다. 기본 선택은 점진적 트래픽 장애이며, 외부 의존성 brownout과 메모리 압박 burst도 같은 화면에서 선택할 수 있습니다. 실행된 요청은 `orders-api` 로그와 `/metrics`에 신호를 쌓습니다.
+
 발표에서는 이 램프 스크립트를 먼저 쓰는 것이 자연스럽습니다. 서비스가 처음부터 바로 망가지는 것이 아니라, 정상 요청 사이에 느린 요청이 생기고, 그다음 500 응답이 섞이며, 마지막에는 운영자가 인시던트로 봐야 할 만큼 실패율이 올라가는 흐름을 보여줍니다.
 
 ## 현실적인 장애 시나리오 모음
@@ -405,7 +407,7 @@ kubectl -n demo-target rollout status deployment/storefront-web
 | 메모리 압박 | 요청 처리 중 메모리 사용량이 치솟음 | `.\scripts\demo-memory-pressure.ps1 -Megabytes 96` |
 | Service selector 오류 | Pod는 Running인데 Service endpoint가 사라져 503/502 발생 | `.\scripts\demo-service-selector.ps1 -Mode broken` |
 
-외부 API/DB 장애는 화면의 `ERGO Mesh Chair` `Buy now`와 `STACK Storage Cube 6P` `Add to bag` 흐름으로 확인합니다. 발표자용 컨트롤을 보고 싶다면 `http://localhost:8080/?demo=true`로 접속합니다.
+외부 API/DB 장애는 화면의 `ERGO Mesh Chair` `Buy now`와 `STACK Storage Cube 6P` `Add to bag` 흐름으로 확인합니다. 발표용 Scenario Console을 보고 싶다면 `http://localhost:8080/?demo=true`로 접속합니다.
 
 ```powershell
 .\scripts\demo-dependency-mode.ps1 -Mode slow

@@ -10,6 +10,7 @@
   <body>
     <div class="announcement">Adaptive living drop ships this week - room kits, smart storage, ambient light</div>
 
+    <div id="storefront-shell" class="storefront-shell">
     <header class="site-header">
       <a class="brand" href="/" aria-label="GreenCart Home">
         <span class="brand-mark">G</span>
@@ -24,6 +25,13 @@
       <div class="header-actions">
         <button id="refresh-orders" type="button">Search</button>
         <a href="#shop">Bag</a>
+        <a class="console-entry" href="/?demo=true" aria-label="Open scenario console" title="Open scenario console">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M4 5h16v10H4z" />
+            <path d="M9 19h6" />
+            <path d="M12 15v4" />
+          </svg>
+        </a>
       </div>
     </header>
 
@@ -47,40 +55,6 @@
           <button type="button" data-product-id="room-kit">Request quote</button>
           <small>Designed for studios, hybrid work, and homes that change from morning to night.</small>
         </aside>
-      </section>
-
-      <section id="demo-controls" class="demo-controls" hidden>
-        <div class="demo-copy">
-          <p>Presenter Mode</p>
-          <h2>Hidden incident controls</h2>
-          <span>The public storefront stays clean. Operational signals only appear here.</span>
-        </div>
-        <div id="demo-actions" class="demo-actions"></div>
-        <div class="telemetry-grid">
-          <article>
-            <span>Runtime</span>
-            <strong id="app-version">loading</strong>
-            <small id="api-detail">Waiting for orders-api.</small>
-          </article>
-          <article>
-            <span>Signal</span>
-            <strong id="api-status">Checking</strong>
-            <small id="last-result-detail">No demo signal yet.</small>
-          </article>
-          <article>
-            <span>Captured orders</span>
-            <strong id="order-count">0</strong>
-            <small>Hidden from public storefront</small>
-          </article>
-        </div>
-        <div class="signal-feed">
-          <div>
-            <span>Signal feed</span>
-            <strong id="last-result">No requests yet</strong>
-          </div>
-          <button id="create-order" type="button">Create sample order</button>
-        </div>
-        <div id="orders" class="orders"></div>
       </section>
 
       <section class="room-strip" id="rooms" aria-label="Shop by room">
@@ -142,6 +116,121 @@
           <strong>Preview the room</strong>
           <p>Compare room kits before committing to a larger purchase.</p>
         </article>
+      </section>
+    </main>
+    </div>
+
+    <main id="demo-console" class="demo-console" hidden>
+      <header class="demo-console-header">
+        <a class="brand" href="/" aria-label="GreenCart Home">
+          <span class="brand-mark">G</span>
+          <span>GreenCart Scenario Console</span>
+        </a>
+        <div class="demo-console-actions">
+          <a href="/">Open storefront</a>
+          <a href="http://localhost:8000/metrics">Metrics</a>
+        </div>
+      </header>
+
+      <section class="demo-stage">
+        <div>
+          <p>Presenter scenario board</p>
+          <h1>Run the incident story from one screen.</h1>
+        </div>
+        <div id="scenario-steps" class="demo-stage-steps">
+          <span>1. baseline traffic</span>
+          <span>2. latency creep</span>
+          <span>3. intermittent 500s</span>
+          <span>4. incident window</span>
+        </div>
+      </section>
+
+      <section id="demo-controls" class="demo-controls" hidden>
+        <div class="demo-copy">
+          <p>Live controls</p>
+          <h2>Scenario execution</h2>
+          <span>Use this console while logs, metrics, and Kubernetes status are visible in nearby terminals.</span>
+        </div>
+
+        <div id="scenario-picker" class="scenario-picker" aria-label="Scenario selection"></div>
+
+        <div class="console-grid">
+          <article class="ramp-panel scenario-card primary-scenario">
+            <div class="ramp-head">
+              <div>
+                <span>Selected scenario</span>
+                <strong id="ramp-status">Ready</strong>
+                <small id="ramp-detail">Baseline -> latency -> intermittent 500 -> incident window</small>
+              </div>
+              <div class="ramp-actions">
+                <button id="start-ramp" type="button">Start selected scenario</button>
+                <button id="stop-ramp" type="button" disabled>Stop</button>
+              </div>
+            </div>
+            <div class="ramp-meter" aria-hidden="true">
+              <span id="ramp-progress"></span>
+            </div>
+            <div id="ramp-log" class="ramp-log" aria-live="polite"></div>
+          </article>
+
+          <aside class="telemetry-column">
+            <div class="telemetry-grid">
+              <article>
+                <span>Runtime</span>
+                <strong id="app-version">loading</strong>
+                <small id="api-detail">Waiting for orders-api.</small>
+              </article>
+              <article>
+                <span>Signal</span>
+                <strong id="api-status">Checking</strong>
+                <small id="last-result-detail">No demo signal yet.</small>
+              </article>
+              <article>
+                <span>Captured orders</span>
+                <strong id="order-count">0</strong>
+                <small>Hidden from public storefront</small>
+              </article>
+            </div>
+            <div class="signal-feed">
+              <div>
+                <span>Signal feed</span>
+                <strong id="last-result">No requests yet</strong>
+              </div>
+              <button id="create-order" type="button">Create sample order</button>
+            </div>
+          </aside>
+        </div>
+
+        <section class="scenario-section">
+          <div>
+            <p>Scenario probes</p>
+            <h2>Trigger focused symptoms.</h2>
+          </div>
+          <div id="demo-actions" class="demo-actions"></div>
+        </section>
+
+        <section class="scenario-section">
+          <div>
+            <p>Kubernetes-only scenarios</p>
+            <h2>Run these from PowerShell when the story needs cluster state changes.</h2>
+          </div>
+          <div class="command-grid">
+            <article>
+              <span>CrashLoopBackOff</span>
+              <code>.\scripts\demo-crashloop.ps1 -Mode crash</code>
+            </article>
+            <article>
+              <span>ImagePullBackOff</span>
+              <code>.\scripts\demo-image-pullbackoff.ps1 -Mode broken</code>
+            </article>
+            <article>
+              <span>Service selector break</span>
+              <code>.\scripts\demo-service-selector.ps1 -Mode broken</code>
+            </article>
+          </div>
+        </section>
+
+        <div id="orders" class="orders"></div>
       </section>
     </main>
 

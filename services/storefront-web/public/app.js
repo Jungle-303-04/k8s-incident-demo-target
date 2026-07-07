@@ -119,9 +119,150 @@ const state = {
       scenario: "memory",
     },
   ],
+  selectedScenarioId: "traffic-ramp",
+  scenarios: [
+    {
+      id: "traffic-ramp",
+      label: "Traffic incident ramp",
+      eyebrow: "Main story",
+      description: "Normal traffic gradually shifts into latency and intermittent 500s.",
+      operatorView: "Watch p95 latency, 5xx, request logs, and failure injection counters.",
+      phases: [
+        {
+          name: "1-baseline",
+          label: "Baseline traffic",
+          requestType: "traffic",
+          requests: 5,
+          delayMs: 450,
+          slowPercent: 0,
+          errorPercent: 0,
+        },
+        {
+          name: "2-latency-creep",
+          label: "Latency creep",
+          requestType: "traffic",
+          requests: 7,
+          delayMs: 360,
+          slowPercent: 20,
+          errorPercent: 0,
+        },
+        {
+          name: "3-intermittent-errors",
+          label: "Intermittent 500s",
+          requestType: "traffic",
+          requests: 9,
+          delayMs: 280,
+          slowPercent: 25,
+          errorPercent: 10,
+        },
+        {
+          name: "4-degraded-service",
+          label: "Degraded service",
+          requestType: "traffic",
+          requests: 11,
+          delayMs: 220,
+          slowPercent: 30,
+          errorPercent: 25,
+        },
+        {
+          name: "5-incident-window",
+          label: "Incident window",
+          requestType: "traffic",
+          requests: 13,
+          delayMs: 160,
+          slowPercent: 35,
+          errorPercent: 40,
+        },
+      ],
+    },
+    {
+      id: "dependency-brownout",
+      label: "Dependency brownout",
+      eyebrow: "Checkout path",
+      description: "Inventory and payment checks move from normal to slow, timeout, and upstream error.",
+      operatorView: "Watch dependency logs, 503/504 responses, and checkout request latency.",
+      phases: [
+        {
+          name: "1-checkout-baseline",
+          label: "Checkout baseline",
+          requestType: "dependency",
+          dependencyMode: "normal",
+          requests: 4,
+          delayMs: 360,
+        },
+        {
+          name: "2-dependency-slow",
+          label: "Dependency slow",
+          requestType: "dependency",
+          dependencyMode: "slow",
+          requests: 3,
+          delayMs: 280,
+        },
+        {
+          name: "3-dependency-timeout",
+          label: "Dependency timeout",
+          requestType: "dependency",
+          dependencyMode: "timeout",
+          requests: 3,
+          delayMs: 220,
+        },
+        {
+          name: "4-upstream-error",
+          label: "Upstream error",
+          requestType: "dependency",
+          dependencyMode: "error",
+          requests: 3,
+          delayMs: 220,
+        },
+      ],
+    },
+    {
+      id: "resource-pressure",
+      label: "Resource pressure burst",
+      eyebrow: "Capacity signal",
+      description: "A normal read path is followed by bounded memory pressure bursts.",
+      operatorView: "Watch memory-pressure logs and request duration without forcing an uncontrolled crash.",
+      phases: [
+        {
+          name: "1-resource-baseline",
+          label: "Resource baseline",
+          requestType: "read",
+          requests: 4,
+          delayMs: 300,
+        },
+        {
+          name: "2-memory-64",
+          label: "Memory pressure 64MiB",
+          requestType: "memory",
+          megabytes: 64,
+          holdSeconds: 1.5,
+          requests: 2,
+          delayMs: 320,
+        },
+        {
+          name: "3-memory-96",
+          label: "Memory pressure 96MiB",
+          requestType: "memory",
+          megabytes: 96,
+          holdSeconds: 2,
+          requests: 2,
+          delayMs: 320,
+        },
+      ],
+    },
+  ],
+  ramp: {
+    running: false,
+    stopRequested: false,
+    completedRequests: 0,
+    totalRequests: 0,
+    recent: [],
+  },
 };
 
 const els = {
+  storefrontShell: document.querySelector("#storefront-shell"),
+  demoConsole: document.querySelector("#demo-console"),
   appVersion: document.querySelector("#app-version"),
   apiStatus: document.querySelector("#api-status"),
   apiDetail: document.querySelector("#api-detail"),
@@ -132,16 +273,39 @@ const els = {
   collectionGrid: document.querySelector("#collections"),
   demoControls: document.querySelector("#demo-controls"),
   demoActions: document.querySelector("#demo-actions"),
+  scenarioPicker: document.querySelector("#scenario-picker"),
+  scenarioSteps: document.querySelector("#scenario-steps"),
   searchButton: document.querySelector("#refresh-orders"),
   createOrder: document.querySelector("#create-order"),
+  startRamp: document.querySelector("#start-ramp"),
+  stopRamp: document.querySelector("#stop-ramp"),
+  rampStatus: document.querySelector("#ramp-status"),
+  rampDetail: document.querySelector("#ramp-detail"),
+  rampProgress: document.querySelector("#ramp-progress"),
+  rampLog: document.querySelector("#ramp-log"),
   toast: document.querySelector("#bag-toast"),
 };
+
+function applyRouteMode() {
+  if (!state.presenterMode) {
+    els.demoConsole.hidden = true;
+    els.storefrontShell.hidden = false;
+    document.body.classList.remove("presenter-route");
+    return;
+  }
+
+  document.title = "GreenCart Scenario Console";
+  els.storefrontShell.hidden = true;
+  els.demoConsole.hidden = false;
+  document.body.classList.add("presenter-route");
+}
 
 function setBusy(isBusy) {
   state.busy = isBusy;
   document.querySelectorAll("button").forEach((button) => {
     button.disabled = isBusy;
   });
+  updateRampControls();
 }
 
 function showToast(message, kind = "ok") {
@@ -164,6 +328,50 @@ function recordPresenterSignal(kind, title, detail) {
   els.lastResultDetail.textContent = detail;
 }
 
+function updateRampControls() {
+  if (!els.startRamp || !els.stopRamp || !els.rampProgress) {
+    return;
+  }
+
+  els.startRamp.disabled = state.busy || state.ramp.running;
+  els.stopRamp.disabled = !state.ramp.running;
+  const progress = state.ramp.totalRequests
+    ? Math.round((state.ramp.completedRequests / state.ramp.totalRequests) * 100)
+    : 0;
+  els.rampProgress.style.width = `${Math.min(progress, 100)}%`;
+}
+
+function setRampStatus(title, detail) {
+  if (!state.presenterMode) {
+    return;
+  }
+
+  els.rampStatus.textContent = title;
+  els.rampDetail.textContent = detail;
+  updateRampControls();
+}
+
+function selectedScenario() {
+  return state.scenarios.find((scenario) => scenario.id === state.selectedScenarioId) || state.scenarios[0];
+}
+
+function selectScenario(id) {
+  if (state.ramp.running) {
+    showToast("Stop the running scenario before switching.");
+    return;
+  }
+
+  state.selectedScenarioId = id;
+  state.ramp.completedRequests = 0;
+  state.ramp.totalRequests = 0;
+  state.ramp.recent = [];
+  renderScenarioPicker();
+  renderScenarioSteps();
+  renderRampLog();
+  const scenario = selectedScenario();
+  setRampStatus(scenario.label, scenario.description);
+}
+
 async function readJson(response) {
   const text = await response.text();
   try {
@@ -183,6 +391,12 @@ async function request(path, options = {}) {
   const durationMs = Math.round(performance.now() - started);
 
   return { response, payload, durationMs };
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => {
+    window.setTimeout(resolve, ms);
+  });
 }
 
 function renderOrders(payload) {
@@ -245,6 +459,8 @@ function renderDemoControls() {
   }
 
   els.demoControls.hidden = false;
+  renderScenarioPicker();
+  renderScenarioSteps();
   els.demoActions.replaceChildren(
     ...state.demoActions.map((action) => {
       const button = document.createElement("button");
@@ -257,6 +473,78 @@ function renderDemoControls() {
       return button;
     })
   );
+  renderRampLog();
+  const scenario = selectedScenario();
+  setRampStatus(scenario.label, scenario.description);
+  updateRampControls();
+}
+
+function renderScenarioPicker() {
+  if (!state.presenterMode) {
+    return;
+  }
+
+  els.scenarioPicker.replaceChildren(
+    ...state.scenarios.map((scenario) => {
+      const button = document.createElement("button");
+      const isSelected = scenario.id === state.selectedScenarioId;
+      button.type = "button";
+      button.className = `scenario-option ${isSelected ? "selected" : ""}`;
+      button.dataset.scenarioId = scenario.id;
+      button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      button.innerHTML = `
+        <span>${escapeHtml(scenario.eyebrow)}</span>
+        <strong>${escapeHtml(scenario.label)}</strong>
+        <small>${escapeHtml(scenario.description)}</small>
+      `;
+      return button;
+    })
+  );
+}
+
+function renderScenarioSteps() {
+  if (!state.presenterMode) {
+    return;
+  }
+
+  const scenario = selectedScenario();
+  els.scenarioSteps.replaceChildren(
+    ...scenario.phases.map((phase, index) => {
+      const item = document.createElement("span");
+      item.textContent = `${index + 1}. ${phase.label}`;
+      return item;
+    })
+  );
+}
+
+function renderRampLog() {
+  if (!state.presenterMode) {
+    return;
+  }
+
+  if (state.ramp.recent.length === 0) {
+    els.rampLog.replaceChildren(emptyState("No ramp requests yet."));
+    return;
+  }
+
+  els.rampLog.replaceChildren(
+    ...state.ramp.recent.map((entry) => {
+      const row = document.createElement("div");
+      row.className = `ramp-row ${entry.ok ? "ok" : "bad"}`;
+      row.innerHTML = `
+        <span>${escapeHtml(entry.phase)}</span>
+        <strong>${escapeHtml(entry.kind)}</strong>
+        <span>${escapeHtml(entry.status)}</span>
+        <span>${escapeHtml(entry.durationMs)}ms</span>
+      `;
+      return row;
+    })
+  );
+}
+
+function rememberRampResult(entry) {
+  state.ramp.recent = [entry, ...state.ramp.recent].slice(0, 8);
+  renderRampLog();
 }
 
 function emptyState(message) {
@@ -423,6 +711,175 @@ async function callMemoryPressureEndpoint(item = null) {
   }
 }
 
+function getRampRequest(phase, index) {
+  if (phase.requestType === "dependency") {
+    const mode = phase.dependencyMode || "normal";
+    return {
+      path: `/api-proxy/orders/checkout?mode=${encodeURIComponent(mode)}`,
+      method: "GET",
+      body: null,
+      kind: mode === "normal" ? "checkout" : mode,
+    };
+  }
+
+  if (phase.requestType === "memory") {
+    const megabytes = phase.megabytes || 64;
+    const holdSeconds = phase.holdSeconds || 1.5;
+    return {
+      path: `/api-proxy/orders/memory-pressure?mb=${encodeURIComponent(megabytes)}&hold_seconds=${encodeURIComponent(holdSeconds)}`,
+      method: "GET",
+      body: null,
+      kind: `${megabytes}MiB`,
+    };
+  }
+
+  if (phase.requestType === "read") {
+    return { path: "/api-proxy/orders", method: "GET", body: null, kind: "read" };
+  }
+
+  const roll = Math.random() * 100;
+  const errorLimit = phase.errorPercent;
+  const slowLimit = errorLimit + phase.slowPercent;
+
+  if (roll < errorLimit) {
+    return { path: "/api-proxy/orders/error", method: "GET", body: null, kind: "500" };
+  }
+  if (roll < slowLimit) {
+    return { path: "/api-proxy/orders/slow", method: "GET", body: null, kind: "slow" };
+  }
+  if (index % 5 === 0) {
+    return {
+      path: "/api-proxy/orders",
+      method: "POST",
+      body: { item: `Ramp Order ${phase.name} ${index}`, quantity: 1 },
+      kind: "write",
+    };
+  }
+  return { path: "/api-proxy/orders", method: "GET", body: null, kind: "read" };
+}
+
+async function sendRampRequest(phase, index) {
+  const spec = getRampRequest(phase, index);
+  const options = { method: spec.method };
+  if (spec.body) {
+    options.body = JSON.stringify(spec.body);
+  }
+
+  try {
+    const { response, payload, durationMs } = await request(spec.path, options);
+    return {
+      ok: response.ok,
+      status: `${response.status}`,
+      durationMs,
+      kind: spec.kind,
+      detail: payload.detail || payload.status || payload.message || "",
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      status: "network",
+      durationMs: 0,
+      kind: spec.kind,
+      detail: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+function summarizeRampPhase(results) {
+  if (results.length === 0) {
+    return { failures: 0, averageMs: 0, p95Ms: 0 };
+  }
+
+  const durations = results.map((result) => result.durationMs).sort((a, b) => a - b);
+  const failures = results.filter((result) => !result.ok).length;
+  const averageMs = Math.round(durations.reduce((total, value) => total + value, 0) / durations.length);
+  const p95Index = Math.min(durations.length - 1, Math.max(0, Math.ceil(durations.length * 0.95) - 1));
+  return { failures, averageMs, p95Ms: durations[p95Index] };
+}
+
+async function runIncidentRamp() {
+  if (!state.presenterMode || state.ramp.running) {
+    return;
+  }
+
+  const scenario = selectedScenario();
+  state.ramp.running = true;
+  state.ramp.stopRequested = false;
+  state.ramp.completedRequests = 0;
+  state.ramp.totalRequests = scenario.phases.reduce((total, phase) => total + phase.requests, 0);
+  state.ramp.recent = [];
+  renderRampLog();
+  setRampStatus("Starting", scenario.operatorView);
+  recordPresenterSignal("warn", `${scenario.label} started`, scenario.operatorView);
+  showToast(`${scenario.label} started.`);
+
+  for (const phase of scenario.phases) {
+    if (state.ramp.stopRequested) {
+      break;
+    }
+
+    const phaseResults = [];
+    const phaseDetail = phase.requestType === "traffic"
+      ? `${phase.requests} requests / slow ${phase.slowPercent}% / errors ${phase.errorPercent}%`
+      : `${phase.requests} requests / ${phase.requestType}`;
+    setRampStatus(phase.label, phaseDetail);
+    recordPresenterSignal("warn", `${scenario.label}: ${phase.label}`, phaseDetail);
+
+    for (let i = 1; i <= phase.requests; i += 1) {
+      if (state.ramp.stopRequested) {
+        break;
+      }
+
+      const result = await sendRampRequest(phase, i);
+      phaseResults.push(result);
+      state.ramp.completedRequests += 1;
+      rememberRampResult({
+        phase: phase.name,
+        kind: result.kind,
+        ok: result.ok,
+        status: result.status,
+        durationMs: result.durationMs,
+      });
+      setRampStatus(
+        `${phase.label} ${i}/${phase.requests}`,
+        `${result.kind} returned ${result.status} in ${result.durationMs}ms`
+      );
+      await sleep(phase.delayMs);
+    }
+
+    const summary = summarizeRampPhase(phaseResults);
+    const kind = summary.failures > 0 ? "bad" : phase.slowPercent > 0 ? "warn" : "ok";
+    recordPresenterSignal(
+      kind,
+      `${phase.label} complete`,
+      `${phaseResults.length} requests, ${summary.failures} failures, avg ${summary.averageMs}ms, p95 ${summary.p95Ms}ms.`
+    );
+    await refreshOrders({ updateResult: false });
+  }
+
+  state.ramp.running = false;
+  updateRampControls();
+
+  if (state.ramp.stopRequested) {
+    state.ramp.stopRequested = false;
+    setRampStatus("Stopped", `${state.ramp.completedRequests}/${state.ramp.totalRequests} requests sent.`);
+    recordPresenterSignal("warn", `${scenario.label} stopped`, `${state.ramp.completedRequests} requests were sent before stop.`);
+    return;
+  }
+
+  setRampStatus("Complete", `${state.ramp.completedRequests} requests sent. Check logs and metrics.`);
+  recordPresenterSignal("bad", `${scenario.label} complete`, "Logs and metrics now contain the selected scenario signals.");
+}
+
+function stopIncidentRamp() {
+  if (!state.ramp.running) {
+    return;
+  }
+
+  state.ramp.stopRequested = true;
+  setRampStatus("Stopping", "The current request will finish, then the ramp will stop.");
+}
+
 async function runScenario(item) {
   if (item.scenario === "normal") {
     await createProductOrder(item);
@@ -473,6 +930,11 @@ async function handleDemoAction(event) {
     return;
   }
 
+  if (state.ramp.running) {
+    showToast("Incident ramp is already running.");
+    return;
+  }
+
   if (action.scenario === "slow") {
     await callSlowEndpoint({ title: "Calm Weave Cover" });
     return;
@@ -490,13 +952,28 @@ async function handleDemoAction(event) {
   }
 }
 
+function handleScenarioSelection(event) {
+  const button = event.target.closest("button[data-scenario-id]");
+  if (!button) {
+    return;
+  }
+
+  selectScenario(button.dataset.scenarioId);
+}
+
 els.searchButton.addEventListener("click", () => {
   showToast("Search is ready. Browse the curated room systems below.");
 });
 els.createOrder?.addEventListener("click", createOrder);
+els.startRamp?.addEventListener("click", () => {
+  void runIncidentRamp();
+});
+els.stopRamp?.addEventListener("click", stopIncidentRamp);
 document.body.addEventListener("click", handleCollectionAction);
 els.demoActions.addEventListener("click", handleDemoAction);
+els.scenarioPicker.addEventListener("click", handleScenarioSelection);
 
+applyRouteMode();
 renderCollections();
 renderDemoControls();
 await loadConfig();
