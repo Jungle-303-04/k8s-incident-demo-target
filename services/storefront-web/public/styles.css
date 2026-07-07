@@ -1229,3 +1229,85 @@ h1 {
     grid-template-columns: 1fr;
   }
 }
+
+html[lang="ko-KR"] .demo-stage h1,
+html[lang="ko-KR"] h1,
+html[lang="ko-KR"] .hero-buy h2,
+html[lang="ko-KR"] .scenario-section h2,
+html[lang="ko-KR"] .section-heading h2,
+html[lang="ko-KR"] .split-copy h2,
+html[lang="ko-KR"] .room-tile strong,
+html[lang="ko-KR"] .split-cards strong {
+  line-height: 1.08;
+  overflow-wrap: normal;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+html[lang="ko-KR"] h1 {
+  font-size: 5.9rem;
+}
+
+html[lang="ko-KR"] .demo-stage h1 {
+  font-size: 5.65rem;
+  max-width: 900px;
+}
+
+html[lang="ko-KR"] .section-heading h2,
+html[lang="ko-KR"] .split-copy h2 {
+  font-size: 4.85rem;
+  max-width: 920px;
+}
+
+html[lang="ko-KR"] .hero-buy h2,
+html[lang="ko-KR"] .scenario-section h2 {
+  font-size: 3.15rem;
+  line-height: 1.12;
+}
+
+html[lang="ko-KR"] .room-tile strong,
+html[lang="ko-KR"] .split-cards strong {
+  line-height: 1.12;
+}
+
+@media (max-width: 1060px) {
+  html[lang="ko-KR"] .demo-stage h1,
+  html[lang="ko-KR"] h1 {
+    font-size: 4.35rem;
+  }
+
+  html[lang="ko-KR"] .section-heading h2,
+  html[lang="ko-KR"] .split-copy h2 {
+    font-size: 3.7rem;
+  }
+
+  html[lang="ko-KR"] .hero-buy h2,
+  html[lang="ko-KR"] .scenario-section h2 {
+    font-size: 2.75rem;
+  }
+}
+
+@media (max-width: 680px) {
+  html[lang="ko-KR"] .demo-stage h1,
+  html[lang="ko-KR"] h1 {
+    font-size: 2.95rem;
+    line-height: 1.12;
+  }
+
+  html[lang="ko-KR"] .section-heading h2,
+  html[lang="ko-KR"] .split-copy h2 {
+    font-size: 2.55rem;
+    line-height: 1.12;
+  }
+
+  html[lang="ko-KR"] .split-copy h2 {
+    font-size: 2.3rem;
+    line-height: 1.16;
+  }
+
+  html[lang="ko-KR"] .hero-buy h2,
+  html[lang="ko-KR"] .scenario-section h2 {
+    font-size: 2.05rem;
+    line-height: 1.15;
+  }
+}
