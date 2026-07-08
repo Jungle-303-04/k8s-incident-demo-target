@@ -6,7 +6,7 @@ metadata:
     app.kubernetes.io/name: orders-api
     app.kubernetes.io/part-of: final-demo-target
 spec:
-  replicas: 2
+  replicas: 3
   selector:
     matchLabels:
       app.kubernetes.io/name: orders-api
